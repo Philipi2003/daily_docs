@@ -25,7 +25,8 @@ void main() async {
       }));
   final responseJson = jsonDecode(response.body) as Map;
   
-  print("status:${responseJson['status']}");
+  print("");
+  print("Status:${responseJson['status']}");
   print("Token usage / Total: ${responseJson['usage']['total_tokens']} / Input: ${responseJson['usage']['total_input_tokens']} / Output: ${responseJson['usage']['total_output_tokens']}");
 
   final String newReadme = responseJson['steps'][1]['content'][0]['text'];
