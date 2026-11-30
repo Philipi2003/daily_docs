@@ -1,5 +1,10 @@
 ## new entries
 
+// 2026-11-30T15:31:00
+Agora o app também exibe de forma mais limpa o erro do gemini referente a modelos e tokens, por exemplo.
+
+// 2026-11-30T15:10:00
+Agora o app é capaz de gerar novamente o readme, perguntando ao usuário se ele gostou do readme gerado. Em caso de negativa, o app oferece a opção de gerar novamente com um feedback ou cancelar a alteração do readme. O app também agora oferece a opção de salvar os readmes antigos numa pasta old_readme com arquivos no formato YYYYMMDDTHHmmSS_readme.md. Para habilitar a opção de salvar histórico deve ter na pasta o arquivo SAVE_OLD_README.md com o texto "false", para não salvar e "true" para salvar.
 
 ## old entries
 

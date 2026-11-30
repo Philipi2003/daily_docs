@@ -4,10 +4,10 @@
 [![en](https://img.shields.io/badge/lang-en-red.svg)](README.md)
 [![pt-br](https://img.shields.io/badge/lang-pt--br-green.svg)](README.pt-BR.md)
 
-> Read this in other languages: [English](README.md), [Português do Brasil](README.pt-BR.md).
+> Leia em outros idiomas: [English](README.md), [Português do Brasil](README.pt-BR.md).
 <!-- DAILYDOCS:LANG_SWITCHER_END -->
 
-A terminal application designed to assist developers in creating structured, visually appealing, and authorship-focused README files.
+Uma aplicação de terminal projetada para auxiliar desenvolvedores a criar arquivos README estruturados, visualmente agradáveis e com foco autoral.
 
 <!-- DAILYDOCS:BADGES_START -->
 <!-- Badges will be generated here -->
@@ -25,47 +25,50 @@ A terminal application designed to assist developers in creating structured, vis
 
 ## Background
 
-`daily_docs` is a CLI tool that automates the generation and maintenance of project documentation. By utilizing a local `devlog.md` for tracking progress and a `daily_docs_config.md` for settings, it ensures consistent project documentation aligned with the Standard Readme format. It integrates with AI models to assist in drafting content based on project templates and developer logs.
+O `daily_docs` é uma ferramenta de linha de comando (CLI) que automatiza a geração e manutenção da documentação de projetos. Utilizando um arquivo local `devlog.md` para rastrear o progresso e um `daily_docs_config.md` para configurações, ele garante uma documentação de projeto consistente alinhada ao formato Standard Readme. A ferramenta se integra a modelos de IA para auxiliar na criação de rascunhos de conteúdo com base em templates de projetos e nos registros de desenvolvimento.
 
 ## Install
 
-Currently, there is no formal installation package. The project is intended to be run directly via the Dart SDK:
+Atualmente, não há um pacote de instalação formal. O projeto destina-se a ser executado diretamente por meio do SDK do Dart:
 
 ```bash
-# Ensure you have the Dart SDK installed
+# Certifique-se de que você possui o SDK do Dart instalado
 dart run daily_docs.dart
 ```
 
 ## Usage
 
-To use `daily_docs`, ensure the following configuration files are present in your project directory:
+Para usar o `daily_docs`, certifique-se de que os seguintes arquivos de configuração estão presentes no diretório do seu projeto:
 
-1. `AI_MODEL.md`: Contains the name of the Gemini model to be used.
-2. `API_KEY.md`: Contains your valid API key.
-3. `devlog.md`: Tracks your development entries.
-4. `daily_docs_config.md`: Project-specific tool configuration.
+1. `AI_MODEL.md`: Contém o nome do modelo do Gemini a ser utilizado.
+2. `API_KEY.md`: Contém sua chave de API válida.
+3. `devlog.md`: Registra suas entradas de desenvolvimento.
+4. `daily_docs_config.md`: Configuração específica da ferramenta para o projeto.
+5. `SAVE_OLD_README.md`: Arquivo de configuração opcional para gerenciar o backup histórico de READMEs. Defina o conteúdo do texto como `true` para habilitar o salvamento de READMEs antigos em um diretório `old_readme` no formato `YYYYMMDDTHHmmSS_readme.md`, ou `false` para desabilitar.
 
-Running the command will process the logs and update your `README.md` based on the `readme.template.md` and provided AI instructions.
+A execução do comando processará os registros, atualizará o seu `README.md` com base no `readme.template.md` e nas instruções da IA fornecidas, e perguntará ao usuário se ele gostou do README gerado. Em caso de negativa, o aplicativo oferece a opção de gerar novamente com um feedback ou cancelar a alteração. O app também exibe de forma mais limpa erros da API do Gemini referentes a modelos e tokens.
 
 ## Recent Progress
 
 <!-- DAILYDOCS:PROGRESS_START -->
-- **2026-11-28**: Released version 0.1.0. Implemented terminal-based README generation logic. Introduced configuration file support (`daily_docs_config.md`) and template-based generation (`readme.template.md`). Established workflow for AI-assisted documentation via `devlog.md`.
+- **2026-11-30**: Adicionada exibição mais limpa de erros da API do Gemini referentes a modelos e tokens. Implementada a capacidade de gerar novamente o README, perguntando ao usuário se ele gostou do resultado; em caso de negativa, a ferramenta oferece a opção de regenerar com feedback ou cancelar a alteração. Adicionada a opção de salvar histórico de READMEs antigos na pasta `old_readme` no formato `YYYYMMDDTHHmmSS_readme.md`, controlada pelo arquivo de configuração `SAVE_OLD_README.md`.
+- **2026-11-28**: Lançada a versão 0.1.0. Implementada a lógica de geração de README baseada em terminal. Introduzido o suporte a arquivos de configuração (`daily_docs_config.md`) e geração baseada em template (`readme.template.md`). Estabelecido o fluxo de trabalho para documentação assistida por IA por meio do `devlog.md`.
 <!-- DAILYDOCS:PROGRESS_END -->
 
 ## API
 
-`daily_docs` relies on external configuration files to dictate its behavior:
+O `daily_docs` depende de arquivos de configuração externos para ditar seu comportamento:
 
-- `devlog.md`: Stores chronological development entries.
-- `daily_docs_config.md`: Defines tool behavior and preferences.
-- `readme.template.md`: Defines the structure of the generated documentation.
-- `prompt`: Contains instructions for the AI model to interpret and format the README content.
+- `devlog.md`: Armazena as entradas cronológicas de desenvolvimento.
+- `daily_docs_config.md`: Define o comportamento e as preferências da ferramenta.
+- `readme.template.md`: Define a estrutura da documentação gerada.
+- `prompt`: Contém instruções para o modelo de IA interpretar e formatar o conteúdo do README.
+- `SAVE_OLD_README.md`: Controla o salvamento do histórico de READMEs (`true` ou `false`).
 
 ## Contributing
 
-PRs accepted. Feel free to dive in! See CONTRIBUTING.md for details.
+PRs aceites. Sinta-se à vontade para participar! Consulte CONTRIBUTING.md para obter detalhes.
 
 ## License
 
-Copyright © 2026 Philipi Guedes. All rights reserved.
+Copyright © 2026 Philipi Guedes. Todos os direitos reservados.
