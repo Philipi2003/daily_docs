@@ -1,5 +1,6 @@
 ## new entries
-
+// 2026-12-02T11:20:00
+Agora o app foi refatorado para ter uma melhor legibilidade para quem está desenvolvendo ele, para quem resolver contribuir também. Foi implementado funções para refatorar e melhorar a legibilidade da aplicação, sem afetar o fluxo anteriormente estabelecido.
 
 ## old entries
 

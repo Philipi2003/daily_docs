@@ -51,8 +51,9 @@ A execução do comando processará os registros, atualizará o seu `README.md` 
 ## Recent Progress
 
 <!-- DAILYDOCS:PROGRESS_START -->
-- **2026-11-30**: Adicionada exibição mais limpa de erros da API do Gemini referentes a modelos e tokens. Implementada a capacidade de gerar novamente o README, perguntando ao usuário se ele gostou do resultado; em caso de negativa, a ferramenta oferece a opção de regenerar com feedback ou cancelar a alteração. Adicionada a opção de salvar histórico de READMEs antigos na pasta `old_readme` no formato `YYYYMMDDTHHmmSS_readme.md`, controlada pelo arquivo de configuração `SAVE_OLD_README.md`.
-- **2026-11-28**: Lançada a versão 0.1.0. Implementada a lógica de geração de README baseada em terminal. Introduzido o suporte a arquivos de configuração (`daily_docs_config.md`) e geração baseada em template (`readme.template.md`). Estabelecido o fluxo de trabalho para documentação assistida por IA por meio do `devlog.md`.
+- **2026-12-02**: Realizada a refatoração da aplicação para aprimorar a legibilidade do código para desenvolvedores e contribuidores. Implementação de funções internas de otimização estrutural sem alteração no fluxo funcional previamente estabelecido.
+- **2026-11-30**: Adicionada exibição mais limpa de erros da API do Gemini referentes a modelos e tokens. Implementada a capacidade de gerar novamente o README com base em feedback do usuário ou cancelar alterações. Adicionada a opção de backup histórico de READMEs na pasta `old_readme`, gerenciada pelo arquivo `SAVE_OLD_README.md`.
+- **2026-11-28**: Lançada a versão 0.1.0. Implementada a lógica de geração de README via terminal, suporte a arquivos de configuração (`daily_docs_config.md`) e templates (`readme.template.md`). Estabelecido o fluxo de documentação assistida por IA através do `devlog.md`.
 <!-- DAILYDOCS:PROGRESS_END -->
 
 ## API
@@ -67,7 +68,7 @@ O `daily_docs` depende de arquivos de configuração externos para ditar seu com
 
 ## Contributing
 
-PRs aceites. Sinta-se à vontade para participar! Consulte CONTRIBUTING.md para obter detalhes.
+PRs aceitos. Sinta-se à vontade para participar! Consulte CONTRIBUTING.md para obter detalhes.
 
 ## License
 

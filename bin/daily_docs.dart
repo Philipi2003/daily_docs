@@ -11,6 +11,9 @@ void main() async {
   final String readmeTemplate = getTextFromFile(filePath: "readme.template.md");
   final String apiKey = getTextFromFile(filePath: "API_KEY.md");
   final String aiModel = getTextFromFile(filePath: "AI_MODEL.md");
+  final String saveOldReadmeText = getTextFromFile(
+    filePath: 'SAVE_OLD_README.md',
+  );
 
   final String newReadme = await generateReadme(
     actualReadmeText: actualReadmeText,
@@ -24,45 +27,13 @@ void main() async {
   print("");
 
   // saveOldReadmeOrNull
-  bool saveOldReadme = false;
-  try {
-    saveOldReadme = bool.parse(
-      io.File('SAVE_OLD_README.md').readAsStringSync(),
-    );
-  } on FormatException catch (e) {
-    print("O arquivo SAVE_OLD_README está mal configurado ou não existe");
-    print("Erro: $e");
-    while (ttyResponse == null) {
-      print("");
-      print(
-        "Cancelar operação ou seguir sem salvar o README atual?\n[C] Cancelar\n[S] Seguir sem salvar",
-      );
-      ttyResponse = io.stdin.readLineSync();
-      switch (ttyResponse) {
-        case "c" || "C":
-          io.exit(0);
-        case "s" || "S":
-          break;
-        default:
-          print("Input inválido.");
-          ttyResponse = null;
-      }
-    }
-    ttyResponse = null;
-  }
-  if (saveOldReadme) {
-    final DateTime timeNow = DateTime.now();
-    io.File(
-      'old_readme/${timeNow.year}${timeNow.month}${timeNow.day}T${timeNow.hour}${timeNow.minute}${timeNow.second}_readme.md',
-    ).createSync(recursive: true);
-    final io.File file = io.File(
-      'old_readme/${timeNow.year}${timeNow.month}${timeNow.day}T${timeNow.hour}${timeNow.minute}${timeNow.second}_readme.md',
-    );
-    file.writeAsStringSync(actualReadmeText);
-  }
+  saveTheOldReadmeOrNull(
+    oldReadmeText: actualReadmeText,
+    saveOldReadmeText: saveOldReadmeText,
+  );
 
   // saveNewReadme
-  actualReadme.writeAsStringSync();
+  getFileController(filePath: "README.md").writeAsStringSync(newReadme);
 
   print("Novo readme está pronto");
 }
@@ -95,9 +66,9 @@ Future<String> generateReadme({
   String? generatedReadme;
 
   String generationStatus;
-  int total_tokens_usage = 0;
-  int total_input_tokens_usage = 0;
-  int total_output_tokens_usage = 0;
+  int totalTokensUsage = 0;
+  int totalInputTokensUsage = 0;
+  int totalOutputTokensUsage = 0;
 
   while (!hasAccepted) {
     responseJson = await promptToAiANewReadme(
@@ -117,10 +88,9 @@ Future<String> generateReadme({
     generatedReadme = responseJson['steps'][1]['content'][0]['text'];
 
     generationStatus = responseJson['status'];
-    total_tokens_usage += responseJson['usage']['total_tokens'] as int;
-    total_input_tokens_usage +=
-        responseJson['usage']['total_input_tokens'] as int;
-    total_output_tokens_usage +=
+    totalTokensUsage += responseJson['usage']['total_tokens'] as int;
+    totalInputTokensUsage += responseJson['usage']['total_input_tokens'] as int;
+    totalOutputTokensUsage +=
         responseJson['usage']['total_output_tokens'] as int;
 
     print(generatedReadme);
@@ -131,6 +101,13 @@ Future<String> generateReadme({
     if (!hasAccepted) {
       // askIfWantToCancelOrGiveAFeedback
       userFeedback = askIfWantToCancelOrGiveAFeedback();
+    } else {
+      showGenerationDetails(
+        generationStatus: generationStatus,
+        totalTokensUsage: totalTokensUsage,
+        totalInputTokensUsage: totalInputTokensUsage,
+        totalOutputTokensUsage: totalOutputTokensUsage,
+      );
     }
   }
 
@@ -233,15 +210,64 @@ String? askIfWantToCancelOrGiveAFeedback() {
 
 void showGenerationDetails({
   required String generationStatus,
-  required int total_tokens_usage,
-  required int total_input_tokens_usage,
-  required int total_output_tokens_usage,
+  required int totalTokensUsage,
+  required int totalInputTokensUsage,
+  required int totalOutputTokensUsage,
 }) {
   print("");
   print("Generation Details:");
   print("Status:$generationStatus");
   print(
-    "Token usage / Total: $total_tokens_usage / Input: $total_input_tokens_usage / Output: $total_output_tokens_usage",
+    "Token usage / Total: $totalTokensUsage / Input: $totalInputTokensUsage / Output: $totalOutputTokensUsage",
   );
   print("");
+}
+
+void saveTheOldReadmeOrNull({
+  required String oldReadmeText,
+  required String saveOldReadmeText,
+}) {
+  bool saveOldReadme = false;
+  String? ttyResponse;
+  try {
+    saveOldReadme = bool.parse(saveOldReadmeText);
+  } on FormatException catch (e) {
+    print("O arquivo SAVE_OLD_README está mal configurado ou não existe");
+    print("Erro: $e");
+    while (ttyResponse == null) {
+      print("");
+      print(
+        "Cancelar operação ou seguir sem salvar o README atual?\n[C] Cancelar\n[S] Seguir sem salvar",
+      );
+      ttyResponse = io.stdin.readLineSync();
+      switch (ttyResponse) {
+        case "c" || "C":
+          io.exit(0);
+        case "s" || "S":
+          return;
+        default:
+          print("Input inválido.");
+          ttyResponse = null;
+      }
+    }
+  }
+  if (saveOldReadme) {
+    final DateTime timeNow = DateTime.now();
+    createOldReadmeFile(time: timeNow);
+    final io.File file = getFileController(
+      filePath:
+          'old_readme/${timeNow.year}${timeNow.month}${timeNow.day}T${timeNow.hour}${timeNow.minute}${timeNow.second}_readme.md',
+    );
+    file.writeAsStringSync(oldReadmeText);
+  }
+}
+
+void createOldReadmeFile({required DateTime time}) {
+  io.File(
+    'old_readme/${time.year}${time.month}${time.day}T${time.hour}${time.minute}${time.second}_readme.md',
+  ).createSync(recursive: true);
+}
+
+io.File getFileController({required String filePath}) {
+  return io.File(filePath);
 }
