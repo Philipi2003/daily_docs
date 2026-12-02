@@ -1,91 +1,47 @@
 import 'dart:io' as io;
+
 import 'package:http/http.dart' as http;
+
 import 'dart:convert';
+
 void main() async {
-  int total_tokens_usage = 0;
-  int total_input_tokens_usage = 0;
-  int total_output_tokens_usage = 0;
-  bool has_accepted = false;
-  String? generationStatus;
-  String? userFeedback;
-  String? generateReadme;
-  String? ttyResponse;
+  final String devlog = getTextFromFile(filePath: "devlog.md");
+  final String actualReadmeText = getTextFromFile(filePath: "README.md");
+  final String basePrompt = getTextFromFile(filePath: "prompt.md");
+  final String readmeTemplate = getTextFromFile(filePath: "readme.template.md");
+  final String apiKey = getTextFromFile(filePath: "API_KEY.md");
+  final String aiModel = getTextFromFile(filePath: "AI_MODEL.md");
 
-  // getDevlogText
-  final String devlog = io.File('devlog.md').readAsStringSync();
-  // getActualReadmeFile
-  final io.File actualReadme = io.File('README.md');
-  // getActualReadmeText
-  final String actualReadmeText = actualReadme.readAsStringSync();
-  // getPrompt
-  final String prompt = io.File('prompt.md').readAsStringSync();
-  // getReadmeTemplate
-  final String readmeTemplate = io.File('readme.template.md').readAsStringSync();
+  final String newReadme = await generateReadme(
+    actualReadmeText: actualReadmeText,
+    aiModel: aiModel,
+    apiKey: apiKey,
+    basePrompt: basePrompt,
+    devlog: devlog,
+    readmeTemplate: readmeTemplate,
+  );
 
-  // getApikey
-  final String apiKey = io.File("API_KEY.md").readAsStringSync();
-  // getAiModel
-  final String aiModel = io.File("AI_MODEL.md").readAsStringSync();
+  print("");
 
-  final client = http.Client();
-  Map<String,dynamic>? responseJson;
-
-  // generateReadme
-  while(!has_accepted){
-    try{
-      http.Response response = await client.post(
-        Uri.https('generativelanguage.googleapis.com', 'v1beta/interactions'),
-        headers: {
-          "x-goog-api-key":apiKey,
-          "Content-Type":"application/json",
-          "Api-Revision":"2026-05-20"
-        },
-        body:jsonEncode({
-          "model":aiModel,
-          "input": "prompt:$prompt\n\ndevlog:$devlog\n\nactual_readme:$actualReadmeText\n\ngenerated_readme:$generateReadme\n\nuser_feedback:$userFeedback\n\nreadme_template:$readmeTemplate"
-        }));
-      responseJson = jsonDecode(response.body) as Map<String,dynamic>;
-    } on http.ClientException catch(e){
-      print("Houve um erro na requisição http");
-      print("Erro: $e");
-      io.exit(2);
-    } on Exception catch(e){
-      print("Erro: $e");
-      io.exit(1);
-    }
-
-    // catchGeminiError
-    if(responseJson['error'] != null){
-      print("Ocorreu um erro no gemini.");
-      print("Código: ${responseJson["error"]["code"]}");
-      print("Mensagem: ${responseJson["error"]["message"]}");
-      io.exit(3);
-    }
-
-    // saveGeneratedReadme
-    generateReadme = responseJson['steps'][1]['content'][0]['text'];
-
-    // saveGenerationStatus
-    generationStatus = responseJson['status'];
-
-    // saveGenerationTokenUsage
-    total_tokens_usage += responseJson['usage']['total_tokens'] as int;
-    total_input_tokens_usage += responseJson['usage']['total_input_tokens'] as int;
-    total_output_tokens_usage += responseJson['usage']['total_output_tokens'] as int;
-
-    // showGeneratedReadme
-    print(generateReadme);
-
-    // askForAuthorizationToWriteNewReadme
-    while(ttyResponse == null){
+  // saveOldReadmeOrNull
+  bool saveOldReadme = false;
+  try {
+    saveOldReadme = bool.parse(
+      io.File('SAVE_OLD_README.md').readAsStringSync(),
+    );
+  } on FormatException catch (e) {
+    print("O arquivo SAVE_OLD_README está mal configurado ou não existe");
+    print("Erro: $e");
+    while (ttyResponse == null) {
       print("");
-      print("Gostaria de usar esse Readme? [S/N]\n");
+      print(
+        "Cancelar operação ou seguir sem salvar o README atual?\n[C] Cancelar\n[S] Seguir sem salvar",
+      );
       ttyResponse = io.stdin.readLineSync();
-      switch(ttyResponse){
+      switch (ttyResponse) {
+        case "c" || "C":
+          io.exit(0);
         case "s" || "S":
-          has_accepted = true;
-          break;
-        case "n" || "N":
           break;
         default:
           print("Input inválido.");
@@ -93,69 +49,199 @@ void main() async {
       }
     }
     ttyResponse = null;
-
-    if(!has_accepted){
-      // askIfWantToCancelOrGiveAFeedback
-      while(ttyResponse == null){
-        print("");
-        print("Quer dar um feedback para ia gerar novamente ou só cancelar a operação? \n[F] Dar feedback\n[C] Cancelar\n");
-        ttyResponse = io.stdin.readLineSync();
-        switch(ttyResponse){
-          case "f" || "F":
-            print("Escreva o que gostaria de passar para a ia:\n");
-            userFeedback = io.stdin.readLineSync();
-            break;
-          case "c" || "C":
-            print("Cancelando geração do readme");
-            io.exit(0);
-          default:
-            print("Input inválido.");
-            ttyResponse = null;
-        }
-      }
-      ttyResponse = null;
-    }
-
   }
-
-  print("");
-
-  // showGenerationDetails
-  print("Status:$generationStatus");
-  print("Token usage / Total: $total_tokens_usage / Input: $total_input_tokens_usage / Output: $total_output_tokens_usage");
-
-  // saveOldReadmeOrNull
-  bool saveOldReadme = false;
-  try{
-    saveOldReadme = bool.parse(io.File('SAVE_OLD_README.md').readAsStringSync());
-  } on FormatException catch(e){
-    print("O arquivo SAVE_OLD_README está mal configurado ou não existe");
-    print("Erro: $e");
-    while(ttyResponse == null){
-        print("");
-        print("Cancelar operação ou seguir sem salvar o README atual?\n[C] Cancelar\n[S] Seguir sem salvar");
-        ttyResponse = io.stdin.readLineSync();
-        switch(ttyResponse){
-          case "c" || "C":
-            io.exit(0);
-          case "s" || "S":
-            break;
-          default:
-            print("Input inválido.");
-            ttyResponse = null;
-        }
-      }
-      ttyResponse = null;
-  }
-  if(saveOldReadme){
+  if (saveOldReadme) {
     final DateTime timeNow = DateTime.now();
-    io.File('old_readme/${timeNow.year}${timeNow.month}${timeNow.day}T${timeNow.hour}${timeNow.minute}${timeNow.second}_readme.md').createSync(recursive: true);
-    final io.File file = io.File('old_readme/${timeNow.year}${timeNow.month}${timeNow.day}T${timeNow.hour}${timeNow.minute}${timeNow.second}_readme.md');
+    io.File(
+      'old_readme/${timeNow.year}${timeNow.month}${timeNow.day}T${timeNow.hour}${timeNow.minute}${timeNow.second}_readme.md',
+    ).createSync(recursive: true);
+    final io.File file = io.File(
+      'old_readme/${timeNow.year}${timeNow.month}${timeNow.day}T${timeNow.hour}${timeNow.minute}${timeNow.second}_readme.md',
+    );
     file.writeAsStringSync(actualReadmeText);
   }
 
   // saveNewReadme
-  actualReadme.writeAsStringSync(generateReadme!);
+  actualReadme.writeAsStringSync();
 
   print("Novo readme está pronto");
+}
+
+String getTextFromFile({required String filePath}) {
+  String fileText;
+  try {
+    fileText = io.File(filePath).readAsStringSync();
+  } on Exception catch (e) {
+    print(e);
+    print("Houve um erro ao ler o arquivo $filePath");
+    io.exit(1);
+  }
+  return fileText;
+}
+
+Future<String> generateReadme({
+  required String devlog,
+  required String apiKey,
+  required String aiModel,
+  required String basePrompt,
+  required String actualReadmeText,
+  required String readmeTemplate,
+}) async {
+  final client = http.Client();
+  bool hasAccepted = false;
+  Map<String, dynamic>? responseJson;
+
+  String? userFeedback;
+  String? generatedReadme;
+
+  String generationStatus;
+  int total_tokens_usage = 0;
+  int total_input_tokens_usage = 0;
+  int total_output_tokens_usage = 0;
+
+  while (!hasAccepted) {
+    responseJson = await promptToAiANewReadme(
+      devlog: devlog,
+      apiKey: apiKey,
+      aiModel: aiModel,
+      basePrompt: basePrompt,
+      actualReadmeText: actualReadmeText,
+      readmeTemplate: readmeTemplate,
+      userFeedback: userFeedback,
+      generatedReadme: generatedReadme,
+      client: client,
+    );
+
+    catchGeminiError(response: responseJson);
+
+    generatedReadme = responseJson['steps'][1]['content'][0]['text'];
+
+    generationStatus = responseJson['status'];
+    total_tokens_usage += responseJson['usage']['total_tokens'] as int;
+    total_input_tokens_usage +=
+        responseJson['usage']['total_input_tokens'] as int;
+    total_output_tokens_usage +=
+        responseJson['usage']['total_output_tokens'] as int;
+
+    print(generatedReadme);
+
+    // askForAuthorizationToWriteNewReadme
+    hasAccepted = askForAuthorizationToWriteNewReadme();
+
+    if (!hasAccepted) {
+      // askIfWantToCancelOrGiveAFeedback
+      userFeedback = askIfWantToCancelOrGiveAFeedback();
+    }
+  }
+
+  return generatedReadme!;
+}
+
+Future<Map<String, dynamic>> promptToAiANewReadme({
+  required String devlog,
+  required String apiKey,
+  required String aiModel,
+  required String basePrompt,
+  required String actualReadmeText,
+  required String readmeTemplate,
+  required String? userFeedback,
+  required String? generatedReadme,
+  required http.Client client,
+}) async {
+  http.Response response;
+  Map<String, dynamic> responseJson;
+  try {
+    response = await client.post(
+      Uri.https('generativelanguage.googleapis.com', 'v1beta/interactions'),
+      headers: {
+        "x-goog-api-key": apiKey,
+        "Content-Type": "application/json",
+        "Api-Revision": "2026-05-20",
+      },
+      body: jsonEncode({
+        "model": aiModel,
+        "input":
+            "prompt:$basePrompt\n\ndevlog:$devlog\n\nactual_readme:$actualReadmeText\n\ngenerated_readme:$generatedReadme\n\nuser_feedback:$userFeedback\n\nreadme_template:$readmeTemplate",
+      }),
+    );
+    responseJson = jsonDecode(response.body) as Map<String, dynamic>;
+  } on http.ClientException catch (e) {
+    print("Erro: $e");
+    print("Houve um erro na requisição http");
+    io.exit(2);
+  } on Exception catch (e) {
+    print("Erro: $e");
+    io.exit(1);
+  }
+
+  // showGenerationDetails(generationStatus: responseJson['status'],total_tokens_usage: responseJson['usage']['total_tokens'], total_input_tokens_usage: responseJson['usage']['total_input_tokens'], total_output_tokens_usage: responseJson['usage']['total_output_tokens']);
+
+  return responseJson;
+}
+
+void catchGeminiError({required Map<String, dynamic> response}) {
+  if (response['error'] != null) {
+    print("Ocorreu um erro no gemini.");
+    print("Código: ${response["error"]["code"]}");
+    print("Mensagem: ${response["error"]["message"]}");
+    io.exit(3);
+  }
+}
+
+bool askForAuthorizationToWriteNewReadme() {
+  String? ttyResponse;
+  while (ttyResponse == null) {
+    print("");
+    print("Gostaria de usar esse Readme? [S/N]\n");
+    ttyResponse = io.stdin.readLineSync();
+    switch (ttyResponse) {
+      case "s" || "S":
+        return true;
+      case "n" || "N":
+        return false;
+      default:
+        print("Input inválido.");
+        ttyResponse = null;
+    }
+  }
+  return false;
+}
+
+String? askIfWantToCancelOrGiveAFeedback() {
+  String? ttyResponse;
+  while (ttyResponse == null) {
+    print("");
+    print(
+      "Quer dar um feedback para ia gerar novamente ou só cancelar a operação? \n[F] Dar feedback\n[C] Cancelar\n",
+    );
+    ttyResponse = io.stdin.readLineSync();
+    switch (ttyResponse) {
+      case "f" || "F":
+        print("Escreva o que gostaria de passar para a ia:\n");
+        ttyResponse = io.stdin.readLineSync();
+        break;
+      case "c" || "C":
+        print("Cancelando geração do readme");
+        io.exit(0);
+      default:
+        print("Input inválido.");
+        ttyResponse = null;
+    }
+  }
+  return ttyResponse;
+}
+
+void showGenerationDetails({
+  required String generationStatus,
+  required int total_tokens_usage,
+  required int total_input_tokens_usage,
+  required int total_output_tokens_usage,
+}) {
+  print("");
+  print("Generation Details:");
+  print("Status:$generationStatus");
+  print(
+    "Token usage / Total: $total_tokens_usage / Input: $total_input_tokens_usage / Output: $total_output_tokens_usage",
+  );
+  print("");
 }
