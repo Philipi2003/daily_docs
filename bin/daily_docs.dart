@@ -14,7 +14,31 @@ void main() async {
   final String saveOldReadmeText = getTextFromFile(
     filePath: 'SAVE_OLD_README.md',
   );
+}
 
+String getTextFromFile({required String filePath}) {
+  String fileText;
+  try {
+    fileText = io.File(filePath).readAsStringSync();
+  } on Exception catch (e) {
+    print(e);
+    print("Houve um erro ao ler o arquivo $filePath");
+    io.exit(1);
+  }
+  return fileText;
+}
+
+void menu() {}
+
+void generate({
+  required String actualReadmeText,
+  required String aiModel,
+  required String apiKey,
+  required String basePrompt,
+  required String devlog,
+  required String readmeTemplate,
+  required String saveOldReadmeText,
+}) async {
   final String newReadme = await generateReadme(
     actualReadmeText: actualReadmeText,
     aiModel: aiModel,
@@ -36,18 +60,6 @@ void main() async {
   getFileController(filePath: "README.md").writeAsStringSync(newReadme);
 
   print("Novo readme está pronto");
-}
-
-String getTextFromFile({required String filePath}) {
-  String fileText;
-  try {
-    fileText = io.File(filePath).readAsStringSync();
-  } on Exception catch (e) {
-    print(e);
-    print("Houve um erro ao ler o arquivo $filePath");
-    io.exit(1);
-  }
-  return fileText;
 }
 
 Future<String> generateReadme({
