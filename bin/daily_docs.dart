@@ -33,9 +33,9 @@ void createAppFiles() {
   createBasePrompt() ? success++ : null;
   createReadmeTemplate() ? success++ : null;
   createApiKeyFile() ? success++ : null;
-  // createConfigFiles(filePath: './.daily_docs', fileName: 'config', fileExtension: 'json');
+  addApiKeyToGitignore();
   createTheConfigFile() ? success++ : null;
-  print("$success/1 arquivos criados com sucesso");
+  print("$success/5 arquivos criados com sucesso");
 }
 
 bool createDevlog() {
@@ -57,7 +57,13 @@ bool createBasePrompt() {
     fileName: 'base_prompt',
     fileExtension: 'md',
     additionalConfig: (file) {
-      file.writeAsStringSync('''
+      file.writeAsStringSync(createBasePromptString());
+    },
+  );
+}
+
+String createBasePromptString() {
+  return '''
       You are an expert technical writer and open-source documentation engineer. Your task is to generate or refine a project README file based on a devlog file, existing documentation context, and optional user feedback.
 
       ### CONTEXT PROVIDED:
@@ -85,9 +91,7 @@ bool createBasePrompt() {
       - DO NOT remove or alter the HTML comment anchor markers (e.g., `<!-- DAILYDOCS:PROGRESS_START -->`).
       - DO NOT invent details, flags, or configuration options not present in the devlog, existing README, or explicit user feedback.
       - Output ONLY the raw updated Markdown file. Do not include introductory text, commentary, or markdown code block fences (do not wrap in ```markdown).
-    ''');
-    },
-  );
+    ''';
 }
 
 bool createReadmeTemplate() {
@@ -96,7 +100,13 @@ bool createReadmeTemplate() {
     fileName: 'template',
     fileExtension: 'md',
     additionalConfig: (file) {
-      file.writeAsStringSync('''
+      file.writeAsStringSync(createReadmeTemplateString());
+    },
+  );
+}
+
+String createReadmeTemplateString() {
+  return '''
       # [Project Name]
 
       <!-- DAILYDOCS:LANG_SWITCHER_START -->
@@ -153,9 +163,7 @@ bool createReadmeTemplate() {
       ## License
 
       [License Type, e.g., MIT] © [Author Name]
-    ''');
-    },
-  );
+    ''';
 }
 
 bool createApiKeyFile() {
@@ -164,8 +172,30 @@ bool createApiKeyFile() {
     fileName: 'api_key',
     fileExtension: 'yaml',
     additionalConfig: (file) {
-      file.writeAsStringSync("#add here you api key\nkey: <your-api-key>");
+      file.writeAsStringSync("#Add here you api key\nkey: <your-api-key>");
     },
+  );
+}
+
+void addApiKeyToGitignore() {
+  final io.File file = io.File('.gitignore');
+  if (!file.existsSync()) {
+    print(
+      "[X] add api_key to .gitignore: .gitignore don't exist (run this command again when .gitignore already be created)",
+    );
+    return;
+  }
+  List<String> ignoreList = file.readAsLinesSync();
+  if (!ignoreList.contains('.daily_docs/api_key.yaml')) {
+    String newString = "";
+    ignoreList.forEach((item) => newString += "$item\n");
+    newString += ".daily_docs/api_key.yaml";
+    file.writeAsStringSync(newString);
+    print("[✓] add api_key to .gitignore: api_key added to .gitignore");
+    return;
+  }
+  print(
+    "[X] add api_key to .gitignore: api_key is already added to .gitignore",
   );
 }
 
@@ -175,7 +205,7 @@ bool createTheConfigFile() {
     fileName: 'config',
     fileExtension: 'yaml',
     additionalConfig: (file) {
-      file.writeAsStringSync("#add here you api key\nkey: <your-api-key>");
+      file.writeAsStringSync(createConfigString());
     },
   );
 }
@@ -204,6 +234,37 @@ bool createConfigFiles({
   }
 }
 
+String createConfigString() {
+  String finalString = "";
+  String yamlTab = "  ";
+
+  finalString += "#Add here you AI model\n";
+  finalString += "ai_model: <your-ai-model>>\n";
+
+  finalString += "#Choose between 'true' or 'false', if you want, or not, to save old readmes\n";
+  finalString += "save_old_readme: false\n";
+
+  finalString += "#Choose between 'commercial' or 'documentary' to decide the tone of the document\n";
+  finalString += "readme_tone: documentary\n";
+
+  finalString += "#Choose which contents you desire in your readme file using 'true' or 'false'\n";
+  finalString += "#For more information about any content access: https://github.com/RichardLitt/standard-readme/blob/main/spec.md\n";
+  finalString += "readme_optional_contents:\n";
+  finalString += "${yamlTab}banner: false\n";
+  finalString += "${yamlTab}badges: false\n";
+  finalString += "${yamlTab}long_description: false\n";
+  finalString += "${yamlTab}security: false\n";
+  finalString += "${yamlTab}background: false\n";
+  finalString += "${yamlTab}install: false\n";
+  finalString += "${yamlTab}usage: false\n";
+  finalString += "${yamlTab}extra_sections: false\n";
+  finalString += "${yamlTab}api: false\n";
+  finalString += "${yamlTab}maintainer(s): false\n";
+  finalString += "${yamlTab}thanks: false\n";
+
+  return finalString;
+}
+
 void showUsage() {
   print(
     "Usage: dart run daily_docs <flag> <optional-flag>\nIf necessary, use -h or --help for full usage text",
@@ -213,18 +274,6 @@ void showUsage() {
 void showHelpText() {
   print(
     "Usage: dart run daily_docs <flag> <optional-flag>\nFlags list:\nWithout flags: Open the interative menu\n-h or --help: Show this usage instruction\n-i or --init: Create the necessary files to daily_docs work in the current directory",
-  );
-}
-
-void generate() async {
-  final String devlog = getTextFromFile(filePath: "devlog.md");
-  final String actualReadmeText = getTextFromFile(filePath: "README.md");
-  final String basePrompt = getTextFromFile(filePath: "prompt.md");
-  final String readmeTemplate = getTextFromFile(filePath: "readme.template.md");
-  final String apiKey = getTextFromFile(filePath: "API_KEY.md");
-  final String aiModel = getTextFromFile(filePath: "AI_MODEL.md");
-  final String saveOldReadmeText = getTextFromFile(
-    filePath: 'SAVE_OLD_README.md',
   );
 }
 
