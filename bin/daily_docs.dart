@@ -30,12 +30,10 @@ void createAppFiles() {
   int success = 0;
   print("Criando os arquivos necessários do daily_docs...");
   createDevlog() ? success++ : null;
-  createBasePrompt() ? success++ : null;
-  createReadmeTemplate() ? success++ : null;
   createApiKeyFile() ? success++ : null;
   addApiKeyToGitignore();
   createTheConfigFile() ? success++ : null;
-  print("$success/5 arquivos criados com sucesso");
+  print("$success/3 arquivos criados com sucesso");
 }
 
 bool createDevlog() {
@@ -49,121 +47,6 @@ bool createDevlog() {
       );
     },
   );
-}
-
-bool createBasePrompt() {
-  return createConfigFiles(
-    filePath: './.daily_docs',
-    fileName: 'base_prompt',
-    fileExtension: 'md',
-    additionalConfig: (file) {
-      file.writeAsStringSync(createBasePromptString());
-    },
-  );
-}
-
-String createBasePromptString() {
-  return '''
-      You are an expert technical writer and open-source documentation engineer. Your task is to generate or refine a project README file based on a devlog file, existing documentation context, and optional user feedback.
-
-      ### CONTEXT PROVIDED:
-      1. Target Language: English
-      2. Current README content: The existing Markdown file before any automated updates.
-      3. Devlog Content: A Markdown text file structured with `## new entries` and `## old entries` sections (`// YYYY-MM-DDTHH:mm:ss` timestamp format).
-      4. Generated README (Optional): A previously generated version of the README undergoing revision.
-      5. User Feedback (Optional): Specific feedback or correction instructions provided by the user.
-
-      ### MODE OF OPERATION:
-      - **First-Time Generation:** If `generated_readme` and `user_feedback` are empty or null, parse `Current README content` and incorporate updates exclusively from the `## new entries` of the `Devlog Content`.
-      - **Iterative Refinement:** If `generated_readme` and `user_feedback` are provided, use `generated_readme` as your base draft and apply the instructions from `user_feedback` while preserving the updates parsed from `Devlog Content` and `Current README content`.
-
-      ### CORE GOALS:
-      - Parse and synthesize text under `## new entries` into clean, concise, and structured technical documentation.
-      - Update or refine the "Recent Progress" section strictly inside the `<!-- DAILYDOCS:PROGRESS_START -->` and `<!-- DAILYDOCS:PROGRESS_END -->` HTML markers.
-      - Keep all main sections (e.g., Background, Install, Usage, API) fully accurate and in sync with any new features, flags, architectural setups, or user feedback.
-
-      ### TONAL & STYLE GUIDELINES:
-      - **Tone:** Pure open-source documentation—objective, technical, clear, precise, and professional. Avoid marketing hype, subjective praise ("awesome feature", "revolutionary"), or conversational fillers.
-      - **Formatting:** Strict Markdown syntax matching the Standard Readme layout. Use bullet points for log entries, backticks for code symbols/commands, and clean blockquotes for key takeaways.
-      - **Language:** Output the entire response in the requested Target Language.
-
-      ### CONSTRAINTS:
-      - DO NOT remove or alter the HTML comment anchor markers (e.g., `<!-- DAILYDOCS:PROGRESS_START -->`).
-      - DO NOT invent details, flags, or configuration options not present in the devlog, existing README, or explicit user feedback.
-      - Output ONLY the raw updated Markdown file. Do not include introductory text, commentary, or markdown code block fences (do not wrap in ```markdown).
-    ''';
-}
-
-bool createReadmeTemplate() {
-  return createConfigFiles(
-    filePath: './.daily_docs',
-    fileName: 'template',
-    fileExtension: 'md',
-    additionalConfig: (file) {
-      file.writeAsStringSync(createReadmeTemplateString());
-    },
-  );
-}
-
-String createReadmeTemplateString() {
-  return '''
-      # [Project Name]
-
-      <!-- DAILYDOCS:LANG_SWITCHER_START -->
-      [![en](https://img.shields.io/badge/lang-en-red.svg)](README.md)
-      [![pt-br](https://img.shields.io/badge/lang-pt--br-green.svg)](README.pt-BR.md)
-
-      > Read this in other languages: [English](README.md), [Português do Brasil](README.pt-BR.md).
-      <!-- DAILYDOCS:LANG_SWITCHER_END -->
-
-      [Short one-line description of what the project does]
-
-      <!-- DAILYDOCS:BADGES_START -->
-      <!-- Badges will be generated here -->
-      <!-- DAILYDOCS:BADGES_END -->
-
-      ## Table of Contents
-
-      - [Background](#background)
-      - [Install](#install)
-      - [Usage](#usage)
-      - [Recent Progress](#recent-progress)
-      - [API](#api)
-      - [Contributing](#contributing)
-      - [License](#license)
-
-      ## Background
-
-      [Provide context on why this project exists, the problem it solves, and core architecture choices.]
-
-      ## Install
-
-      ```bash
-      # Add installation commands here
-      ```
-
-      ## Usage
-
-      ```bash
-      # Add usage examples here
-      ```
-
-      ## Recent Progress
-
-      No recent updates recorded yet.
-
-      ## API
-
-      [Description of endpoints, CLI flags, or public methods if applicable.]
-
-      ## Contributing
-
-      PRs accepted. Feel free to dive in! See CONTRIBUTING.md for details.
-
-      ## License
-
-      [License Type, e.g., MIT] © [Author Name]
-    ''';
 }
 
 bool createApiKeyFile() {
@@ -247,20 +130,26 @@ String createConfigString() {
   finalString += "#Choose between 'commercial' or 'documentary' to decide the tone of the document\n";
   finalString += "readme_tone: documentary\n";
 
+  finalString += "#Choose if you want a portuguese version\n";
+  finalString += "portuguese_version: false\n";
+
   finalString += "#Choose which contents you desire in your readme file using 'true' or 'false'\n";
-  finalString += "#For more information about any content access: https://github.com/RichardLitt/standard-readme/blob/main/spec.md\n";
+  finalString += "#For more information about any content, access: https://github.com/RichardLitt/standard-readme/blob/main/spec.md\n";
   finalString += "readme_optional_contents:\n";
   finalString += "${yamlTab}banner: false\n";
   finalString += "${yamlTab}badges: false\n";
   finalString += "${yamlTab}long_description: false\n";
+  finalString += "${yamlTab}table_of_contents: true\n";
   finalString += "${yamlTab}security: false\n";
   finalString += "${yamlTab}background: false\n";
-  finalString += "${yamlTab}install: false\n";
-  finalString += "${yamlTab}usage: false\n";
+  finalString += "${yamlTab}install: true\n";
+  finalString += "${yamlTab}usage: true\n";
   finalString += "${yamlTab}extra_sections: false\n";
   finalString += "${yamlTab}api: false\n";
-  finalString += "${yamlTab}maintainer(s): false\n";
+  finalString += "${yamlTab}maintainer: false\n";
   finalString += "${yamlTab}thanks: false\n";
+  finalString += "${yamlTab}contributing: true\n";
+  finalString += "${yamlTab}license: true\n";
 
   return finalString;
 }
